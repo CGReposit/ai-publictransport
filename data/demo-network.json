@@ -1,0 +1,209 @@
+{
+  "disclaimer": "SIMULATED / ILLUSTRATIVE DATA: city waypoint routes and fictional trips, not actual observed positions, service patterns, or timetables.",
+  "countries": [
+    {
+      "id": "be",
+      "name": "Belgium",
+      "center": [
+        4.65,
+        50.75
+      ],
+      "zoom": 7.6
+    },
+    {
+      "id": "nl",
+      "name": "Netherlands",
+      "center": [
+        5.15,
+        52.13
+      ],
+      "zoom": 7.2
+    },
+    {
+      "id": "es",
+      "name": "Spain",
+      "center": [
+        -3.5,
+        40.5
+      ],
+      "zoom": 5.7
+    }
+  ],
+  "routes": [
+    {
+      "id": "be-ic",
+      "country": "be",
+      "mode": "train",
+      "name": "IC · Brussels / Antwerp",
+      "color": "#fb9f62",
+      "stops": [
+        [
+          "Brussels",
+          4.3517,
+          50.8503
+        ],
+        [
+          "Mechelen",
+          4.4776,
+          51.0259
+        ],
+        [
+          "Antwerp",
+          4.4025,
+          51.2194
+        ]
+      ],
+      "vehicles": 3
+    },
+    {
+      "id": "be-tram",
+      "country": "be",
+      "mode": "tram",
+      "name": "Tram · Brussels loop",
+      "color": "#b69aff",
+      "stops": [
+        [
+          "Brussels Midi",
+          4.3365,
+          50.8355
+        ],
+        [
+          "Bourse",
+          4.3498,
+          50.8478
+        ],
+        [
+          "Rogier",
+          4.3593,
+          50.8564
+        ],
+        [
+          "Gare du Nord",
+          4.3618,
+          50.8605
+        ]
+      ],
+      "vehicles": 3
+    },
+    {
+      "id": "nl-intercity",
+      "country": "nl",
+      "mode": "train",
+      "name": "Intercity · Amsterdam / Utrecht",
+      "color": "#ffd36e",
+      "stops": [
+        [
+          "Amsterdam Centraal",
+          4.9003,
+          52.3791
+        ],
+        [
+          "Amsterdam Amstel",
+          4.9175,
+          52.3469
+        ],
+        [
+          "Utrecht Centraal",
+          5.1097,
+          52.0894
+        ]
+      ],
+      "vehicles": 4
+    },
+    {
+      "id": "nl-metro",
+      "country": "nl",
+      "mode": "metro",
+      "name": "Metro · Amsterdam",
+      "color": "#70d7cf",
+      "stops": [
+        [
+          "Noord",
+          4.9128,
+          52.4021
+        ],
+        [
+          "Centraal",
+          4.9003,
+          52.3791
+        ],
+        [
+          "Rokin",
+          4.8938,
+          52.3693
+        ],
+        [
+          "Vijzelgracht",
+          4.8905,
+          52.361
+        ],
+        [
+          "Zuid",
+          4.8727,
+          52.3389
+        ]
+      ],
+      "vehicles": 4
+    },
+    {
+      "id": "es-ave",
+      "country": "es",
+      "mode": "train",
+      "name": "Alta velocidad · Madrid / Barcelona",
+      "color": "#fa8b9b",
+      "stops": [
+        [
+          "Madrid",
+          -3.7038,
+          40.4168
+        ],
+        [
+          "Zaragoza",
+          -0.8891,
+          41.6488
+        ],
+        [
+          "Lleida",
+          0.62,
+          41.6176
+        ],
+        [
+          "Barcelona",
+          2.1734,
+          41.3851
+        ]
+      ],
+      "vehicles": 4
+    },
+    {
+      "id": "es-cercanias",
+      "country": "es",
+      "mode": "train",
+      "name": "Cercanías · Madrid",
+      "color": "#7fb7ff",
+      "stops": [
+        [
+          "Chamartín",
+          -3.6827,
+          40.472
+        ],
+        [
+          "Nuevos Ministerios",
+          -3.6917,
+          40.4462
+        ],
+        [
+          "Sol",
+          -3.7033,
+          40.4169
+        ],
+        [
+          "Atocha",
+          -3.69,
+          40.4066
+        ]
+      ],
+      "vehicles": 4
+    }
+  ]
+}
