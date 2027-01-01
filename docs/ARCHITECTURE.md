@@ -1,4 +1,6 @@
-# Technical architecture: from transit feeds to believable moving maps
+# Technical mechanisms: from transit feeds to moving maps
+
+This note explains common architectural patterns underpinning modern transit information services. It is an educational overview, not a specification for a new application or a verified reconstruction of the reference platforms.
 
 ## 1. Data standards
 **GTFS Schedule** is typically a ZIP of CSV tables: `agency.txt`, `routes.txt`, `trips.txt`, `stop_times.txt`, `stops.txt`, `calendar.txt` / `calendar_dates.txt`, and optional `shapes.txt`, `frequencies.txt` and transfers. Join trips to routes, stop_times, shape_id and service calendars. Remember that GTFS times can exceed 24:00:00 for after-midnight services.
@@ -52,7 +54,7 @@ Each rendered object should include:
 ```
 Recommended `position_type` enums: `gps_observed`, `provider_estimate`, `schedule_estimate`, `demo_simulated`. Keep source, freshness, and uncertainty explicit; never invent confidence numbers without empirical calibration. Visually differentiate markers, with a legend and accessible text.
 
-## 5. Realistic service boundaries
+## 5. Common architectural layers
 - **Ingestion**: Python scheduled workers or Cloudflare Worker; provider-specific authentication held in secrets.
 - **Storage**: SQLite/Parquet for prototypes; PostgreSQL/PostGIS for historical or large-scale analysis.
 - **API**: FastAPI with `/vehicles`, `/routes`, `/stops`, `/alerts` and metadata timestamps; rate limits and cache headers.
@@ -60,7 +62,7 @@ Recommended `position_type` enums: `gps_observed`, `provider_estimate`, `schedul
 - **AI**: separate inference service for delay/disruption/connection predictions with confidence intervals and model version.
 - **Hosting**: GitHub Pages for *static* frontend only; live aggregation needs an external backend or pre-generated public snapshots within provider terms.
 
-## 6. Production data contracts
+## 6. Data contracts and accountability
 Return only provider-permitted fields, an explicit observation source, timestamp, geometry identity, and service-day context. Distinguish cancelled service from stale/missing telemetry. Disable features when live input fails. Have tests for GTFS shape ordering, night trips, DST switches, missing stop IDs, duplicated trip IDs, feed staleness and protobuf decoding.
 
 ## 7. What the inspiration sites actually disclose
@@ -68,5 +70,10 @@ Return only provider-permitted fields, an explicit observation source, timestamp
 - **ovatlas.nl/en/about**: NDOV loket and OVapi live feeds, disruption data and refreshed vehicle tracking. It does **not** publish a full architecture on that page.
 - **trentracker.com/acerca** and **/datos**: describes interpolation for certain trains, data-source distinctions, disruption/late-arrival analysis and downloadable historical aggregates. Internal source implementation is not independently verified.
 
-## 8. Suggested next integration
-Start with a **single operator and a single region**. Obtain licensed static shapes + realtime updates, validate entities, normalize a read-only JSON snapshot, render freshness and provenance, and only then add interpolation and ML. Benchmark errors against genuinely observed GPS rather than evaluating predictions on their own interpolation.
+## 8. Analytical implications
+A useful empirical inquiry would examine one permitted operator feed, trace its data from source to visualisation, and evaluate inferred positions against independent observations. This would establish both technical accuracy and the limits of digital legibility. An open standard improves interoperability, but it does not guarantee complete or equally accurate records.
+
+## Further reading
+- [GTFS standards overview](https://gtfs.org/getting-started/what-is-gtfs/)
+- [MapLibre GL JS documentation](https://maplibre.org/maplibre-gl-js/docs/)
+- [Digital governance](GOVERNANCE.md)

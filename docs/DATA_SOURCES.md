@@ -1,6 +1,6 @@
 # Public transport data sources and permissions
 
-These are **research entry points** as of January 2027, not a guarantee of open, anonymous, unrestricted API access. Verify current provider contracts, licences, redistribution terms and API limits before deployment.
+These are **research entry points** as of January 2027, not a guarantee of open, anonymous, unrestricted API access. Verify current provider contracts, licences, redistribution terms and API limits before reuse.
 
 | Region | Source | Data / relevant standards | Notes |
 |---|---|---|---|

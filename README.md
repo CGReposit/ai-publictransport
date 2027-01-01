@@ -1,128 +1,101 @@
-# 🚆 AI Public Transport Lab
+# AI, Digital Governance & Public Transport
 
-### Europe in motion — open mobility, interactive maps and AI research
+### Understanding the digital infrastructure of contemporary and future mobility
 
-[![Explore demo](https://img.shields.io/badge/Explore-interactive%20demo-17a998)](https://cgreposit.github.io/ai-publictransport/) [![Status](https://img.shields.io/badge/Status-experimental-4b647e)](#project-status) [![Map](https://img.shields.io/badge/Map-MapLibre-6677db)](https://maplibre.org/)
-
-**AI Public Transport Lab** is an independent, experimental project exploring how public transport data, interactive cartography and artificial intelligence can make Europe's transport networks more understandable. It begins with **Belgium, the Netherlands and Spain** and seeks to develop transparent, technically reproducible public-transit visualisations.
-
-**[→ Explore the prototype](https://cgreposit.github.io/ai-publictransport/)** (GitHub Pages must be enabled in repository settings). The current map is a **fictional, illustrative simulation**, not live or operational data.
-
-## Inspiration: three exceptional examples
-
-| Country | Website | What makes it remarkable | Technical lessons |
-|---|---|---|---|
-| 🇧🇪 Belgium | **[transitmap.be](https://transitmap.be/)** · [About](https://transitmap.be/about) | 3D terrain and buildings, moving trains, buses and trams, vehicle-following, rich information | Estimated positions along track geometry, schedule/real-time fusion, visual feedback |
-| 🇳🇱 Netherlands | **[OVatlas](https://ovatlas.nl/en/about/)** | Near-live vehicle markers, multiple operators, route and departure information, sharing | Integration of NDOV loket and OVapi feeds, friendly search/filter UX |
-| 🇪🇸 Spain | **[TrenTracker](https://trentracker.com/)** · [Methodology](https://trentracker.com/acerca) · [Data](https://trentracker.com/datos) | Train locations, incidents, delay analysis and historical service quality | Train tracking when direct GPS is absent, uncertainty, route analytics and data archives |
-
-**Attribution and independence:** these projects are inspirations, not partners or sources of copied code. Their public documentation describes some mechanisms; their full proprietary internal architecture has not been verified. This repository implements its own demonstration.
-
-## Features available now
-
-- 🗺️ **Interactive dark map** powered by MapLibre GL JS and public vector basemap resources.
-- 🇧🇪 🇳🇱 🇪🇸 **Three geographic views** — Belgium, the Netherlands and Spain.
-- 🚆 🚊 🚇 **Illustrative routes and animated vehicles**, with country and transport-mode filters.
-- 🔎 **Route and city search**; click a route to zoom into its approximate route.
-- ⏯️ **Pause/resume demonstration animation** and reset the view.
-- 📖 **Data provenance, system architecture, AI research ideas and phased roadmap.**
-- 🧪 **Clearly labelled simulation**: every route/vehicle is an example, not a live feed.
-
-## How these systems work
-
-```mermaid
-flowchart LR
-  A[Scheduled GTFS] --> D[Normalized stops and trips]
-  B[GTFS-RT / operator API] --> E[Observed positions and delay updates]
-  C[Rail geometry / GTFS shapes] --> F[Geospatial network]
-  D --> G[Trip matching and location inference]
-  E --> G
-  F --> G
-  G --> H[Positions with provenance and timestamps]
-  H --> I[Map and journey experience]
-  H --> J[Optional AI prediction / analytics]
-  J --> I
-```
-
-**Important distinction:** train markers may reflect actual GPS, provider-derived positions, or estimated travel between stops based on timetables and delay reports. Smooth visual movement does not guarantee precise location. Each data point should state its source, freshness and whether it is measured or estimated.
-
-For details, see **[technical architecture](docs/ARCHITECTURE.md)** and the **[data-source catalogue](docs/DATA_SOURCES.md)**.
-
-## Artificial intelligence ideas
-
-| Experiment | Key question | Method to explore |
-|---|---|---|
-| **Delay prediction** | How late will a train arrive? | Time-series features and gradient-boosted models |
-| **Transfer risk** | Will a passenger make their connection? | Probabilistic predictions using delay distributions |
-| **Disruption detection** | Is something abnormal happening along a corridor? | Headway analysis and change-point detection |
-| **Natural-language transport assistant** | Can people ask complex questions about their network? | Grounded queries over official timetable and incident records |
-| **Digital twins** | How would networks respond to hypothetical changes? | Historical playback and simulation |
-| **Accessibility intelligence** | Which districts experience poor access? | Multimodal travel-time and spatial equity analysis |
-
-Explore **[all AI project ideas](docs/AI_IDEAS.md)** and the **[development roadmap](docs/ROADMAP.md)**.
-
-## Repository layout
-
-```text
-ai-publictransport/
-├── index.html                 # Interactive MapLibre demonstration
-├── data/
-│   └── demo-network.json     # Illustrative routes and fictional vehicle counts
-├── docs/
-│   ├── ARCHITECTURE.md       # GTFS, GTFS-RT, estimation, API and provenance
-│   ├── DATA_SOURCES.md      # Belgium, NL, Spain, standards, permissions
-│   ├── AI_IDEAS.md           # Testable ML proposals, metrics and safeguards
-│   └── ROADMAP.md            # Implementation phases
-├── .gitignore
-└── README.md
-```
-
-## Getting started
-
-```bash
-git clone https://github.com/CGReposit/ai-publictransport.git
-cd ai-publictransport
-python3 -m http.server 8000
-# Open http://localhost:8000
-```
-
-The prototype depends on externally hosted MapLibre scripts and map tiles. It requires internet access but **no API keys**. To publish on GitHub Pages: open **Settings → Pages**, choose **Deploy from a branch**, select **main** and **/(root)**, then save.
-
-## Suggested technology stack for a real deployment
-
-| Layer | Recommended technology |
-|---|---|
-| Frontend | MapLibre GL JS, responsive HTML/CSS/JavaScript (later React/TypeScript if needed) |
-| Basemap | OpenStreetMap-compatible licensed vector tiles |
-| Network data | GTFS Schedule, GTFS-Realtime, operator APIs, permitted rail geometry |
-| ETL and APIs | Python, FastAPI or edge worker, with caching |
-| Storage | SQLite/Parquet for exploration; PostGIS for a scaled deployment |
-| Analytics | Pandas, scikit-learn and gradient-boosted models |
-| Hosting | GitHub Pages for static UI; external worker/service for live feeds |
-
-This is a **proposed design**, not a claim about the precise stack used by transitmap.be, OVatlas or TrenTracker.
-
-## Other open-source projects worth exploring
-
-- [Belgian Mobility SMOP](https://github.com/belgianmobility/nextmoov-smop-general) — interoperable Belgian public-transport route planning.
-- [brussels_transit](https://github.com/bdamokos/brussels_transit) — modular GTFS/realtime transit dashboard.
-- [GeoTransport](https://github.com/mm6683/GeoTransport) — De Lijn tracking using Cloudflare Workers.
-- [OVNu](https://github.com/bertt/OVNu) — a Netherlands GTFS-driven static website.
-- [LOOM](https://github.com/ad-freiburg/loom) — geographic and schematic transit map generation.
-
-## Project status
-
-| Capability | State |
-|---|---|
-| Interactive map and filters | ✅ Prototype committed |
-| Demonstration route animations | ✅ Fictional / illustrative |
-| Live vehicle positions | 🔜 Not connected |
-| Validated official network geometry | 🔜 Not connected |
-| Delay forecasting with measured accuracy | 🔬 Future research |
-| Train tracking digital twin | 🔬 Future research |
-
-**Data integrity and licensing:** The demonstration is not intended for journey planning. No live GPS or operator feed is currently used. Production use requires validating providers' access conditions, attribution, allowed reuse, rate limits and data-retention policies.
+*Public administration · Artificial intelligence · Data governance · Intelligent transport systems*
 
 ---
 
-**Independent project by [CGReposit](https://github.com/CGReposit)** · Exploring intelligent transport infrastructure, open mobility and digital cartography.
+This repository is a curated research overview of the digital transformation of public transport, situated within the broader study of **Public Administration, Artificial Intelligence and Governance**. It examines the technologies, data architectures and institutional arrangements that enable contemporary transport information services, and considers how AI may reshape mobility provision in the future.
+
+Rather than proposing a new application, the collection uses existing European platforms as points of departure for understanding how transport networks become digitally observable, interoperable and intelligible to citizens.
+
+> **Central question:** How do data infrastructures and algorithmic systems translate the complexity of public transport into accessible information, and what implications does this have for public governance, institutional accountability and the future of mobility?
+
+## European examples
+
+Three particularly compelling examples illustrate different dimensions of digital mobility. The order reflects their relevance as visual and technical references, not an empirical ranking of national transport systems.
+
+| | Platform | Analytical focus |
+|---|---|---|
+| 🇧🇪 **Belgium** | [transitmap.be](https://transitmap.be/) | Spatial visualisation, vehicle-location inference, railway geometry and the integration of transport data into an intuitive representation of the physical network. |
+| 🇳🇱 **Netherlands** | [OVatlas](https://ovatlas.nl/en/about/) | Nationwide multimodal integration, interoperability between operators, and the provision of timely passenger information. |
+| 🇪🇸 **Spain** | [TrenTracker](https://trentracker.com/) | Railway monitoring, punctuality, disruptions, historical performance and the potential of predictive analysis. |
+
+Read the [comparative case notes](docs/CASE_STUDIES.md) for a more detailed discussion, including what is publicly documented and what remains unknown.
+
+## From physical infrastructure to digital legibility
+
+A moving train on a map is the visible output of a much larger sociotechnical system. Timetables, operational updates, geographic datasets and shared identifiers must be aligned before a reliable representation is possible.
+
+```mermaid
+flowchart TD
+    A["Physical transport network"] --> B["Operators & infrastructure managers"]
+    B --> C["Timetables, vehicle observations, service updates"]
+    C --> D["Data standards & access arrangements"]
+    D --> E["Validation, integration & location inference"]
+    E --> F["Maps, journey information & analytics"]
+    E -.-> G["Potential AI prediction & decision support"]
+    G -.-> F
+    F --> H["Citizens, administrators & transport planners"]
+    H -. feedback .-> B
+```
+
+The crucial distinction is between **observed**, **inferred** and **predicted** information. A vehicle marker may represent GPS telemetry or a position calculated from its timetable and last reported delay. Neither attractive visualisation nor real-time updates necessarily imply AI.
+
+| Mechanism | Function | Governance significance |
+|---|---|---|
+| GTFS Schedule / GTFS Realtime | Standardised descriptions of services and operational updates | Common semantics and organisational interoperability |
+| APIs and mobility data exchanges | Make information accessible across organisations | Access conditions, stewardship and dependence on providers |
+| Geospatial processing and map matching | Connect reported events to physical routes | Accuracy, uncertainty and transparency |
+| Web mapping and data visualisation | Render complex networks into interpretable interfaces | Citizen legibility, accessibility and trust |
+| Statistical prediction and machine learning | Estimate future events when sufficiently validated | Accountability, evaluation, fairness and human oversight |
+
+[Explore the underlying technical mechanisms →](docs/ARCHITECTURE.md)
+
+## A digital governance perspective
+
+These platforms are not merely technical artefacts. They illuminate questions at the intersection of public administration and digital infrastructure:
+
+- **State and service legibility:** how the abstraction of physical mobility into data enables institutions and citizens to understand transport networks, while potentially obscuring what is not measured.
+- **Interoperability and institutional capacity:** how common standards, sustainable data stewardship and cooperation across operators make integrated services possible.
+- **Transparency and accountability:** how passengers distinguish factual observations from estimates, and who is responsible for misleading or erroneous information.
+- **Public value and equity:** whether better information improves accessibility, service quality and inclusion across regions and social groups.
+- **Digital sovereignty:** how dependence on vendors, proprietary data and platform intermediaries affects the ability of public authorities to govern essential infrastructure.
+
+The EU's [multimodal travel information framework](https://transport.ec.europa.eu/transport-themes/smart-mobility/road/its-directive-and-action-plan/multimodal-travel-information_en) and the [Common European Mobility Data Space](https://transport.ec.europa.eu/transport-themes/smart-mobility/creating-common-european-mobility-data-space_en) are particularly relevant to examining these institutional foundations.
+
+[Read the governance overview →](docs/GOVERNANCE.md)
+
+## The future of AI in public transport
+
+| Area of inquiry | Potential application | Public-administration question |
+|---|---|---|
+| Predictive mobility | Forecast delays and missed connections | How should uncertainty be communicated to passengers? |
+| Intelligent network management | Detect disruptions and support service reallocation | Who retains operational responsibility? |
+| Digital twins | Simulate alternative timetables, disruptions and investment scenarios | How can models inform policy without displacing democratic judgement? |
+| Generative AI | Explain mobility information using attributable sources | How can reliability, multilingual access and correction be guaranteed? |
+| Accessibility analytics | Identify transport deserts and barriers to essential services | Whose mobility is represented in the evidence? |
+| Predictive infrastructure maintenance | Anticipate asset deterioration using sensor and historical data | What evidence and oversight are required before consequential decisions? |
+
+[Explore future AI applications and limitations →](docs/AI_IDEAS.md)
+
+These are research directions and possible applications, **not claims that the three reference platforms already use these AI techniques**.
+
+## Research materials
+
+| Reading | Coverage |
+|---|---|
+| [European case studies](docs/CASE_STUDIES.md) | Comparative notes on Belgium, the Netherlands and Spain |
+| [Technical mechanisms](docs/ARCHITECTURE.md) | Data feeds, interoperability, APIs, interpolation, map rendering and provenance |
+| [Mobility data sources](docs/DATA_SOURCES.md) | Standards, national and operator-level data infrastructure |
+| [Digital and AI governance](docs/GOVERNANCE.md) | Institutional arrangements, public value, oversight and European policy |
+| [Future AI applications](docs/AI_IDEAS.md) | Methods, conceivable uses, risks and evaluation |
+| [Research questions](docs/RESEARCH_QUESTIONS.md) | Comparative inquiry and avenues for further reading |
+| [Illustrative animation](examples/position-estimation.html) | Optional coding example using synthetic data, not a live service |
+
+The case studies draw on public-facing information rather than an audit of proprietary code. Technical examples explain general mechanisms and do not claim to reproduce the internal architecture of any referenced platform. The collection is an independent learning resource, not an official transport service or software deployment.
+
+---
+
+*Curated by [CGReposit](https://github.com/CGReposit) as an exploration of digital government, artificial intelligence and the future of public mobility.*

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0a1120">
+<title>Transit visualisation — technical illustration | Position estimation</title><meta name="description" content="An interactive, illustrative public transport simulation inspired by European open mobility mapping.">
+<link href="https://unpkg.com/maplibre-gl@5.10.0/dist/maplibre-gl.css" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#090f1a;--panel:#101b2c;--line:#25364d;--text:#eaf3fa;--muted:#91a5b8;--accent:#59dec8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input{font:inherit}button{cursor:pointer}a{color:#8ce4d3;text-decoration:none}a:hover{text-decoration:underline}
+header{height:74px;padding:12px 22px;display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--line);background:#0b1524;position:relative;z-index:5}
+.logo{width:44px;height:44px;display:grid;place-items:center;background:linear-gradient(145deg,#2b8a89,#154f70);border-radius:13px;font-size:23px}
+.brand b{display:block;letter-spacing:-.03em;font-size:17px}.brand span{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+.toplinks{margin-left:auto;display:flex;gap:18px;font-size:13px}
+.layout{display:grid;grid-template-columns:355px minmax(0,1fr);height:calc(100vh - 74px);min-height:500px}
+aside{background:#101a29;overflow-y:auto;border-right:1px solid var(--line);padding:22px;z-index:2}
+.eyebrow{font-size:10px;font-weight:800;letter-spacing:.17em;text-transform:uppercase;color:#61dccd}
+h1{font-size:27px;line-height:1.13;letter-spacing:-.045em;margin:8px 0 12px}p{line-height:1.55}.intro{font-size:13px;color:var(--muted);margin:0 0 21px}
+.label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:750;margin:20px 0 10px}
+.countries{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.countries button,.actions button,.modes button{border:1px solid #304156;background:#19273b;color:#b9c9d8;border-radius:10px;padding:10px 6px;font-size:12px}.countries button.active,.modes button.active{border-color:#4bcab6;background:#153b43;color:#baffee}
+.search{width:100%;padding:12px;border-radius:10px;background:#0d1625;color:white;border:1px solid #354459;outline:none}.search:focus{border-color:var(--accent)}
+.modes{display:flex;gap:6px;flex-wrap:wrap}.modes button{padding:9px 11px;text-transform:capitalize}
+.route{width:100%;text-align:left;background:#152337;border:1px solid #283951;color:var(--text);border-radius:12px;margin:6px 0;padding:13px;transition:.15s}.route:hover,.route.selected{border-color:#50cdbc;background:#1a3142}
+.route-title{font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px}.dot{width:9px;height:9px;display:inline-block;border-radius:50%;flex:none}.route-detail{margin:7px 0 0 17px;color:var(--muted);font-size:11px}
+.meta{border-top:1px solid var(--line);margin-top:22px;padding-top:16px;font-size:11px;color:var(--muted)}
+main{position:relative;min-width:0;background:#111b2b}#map{position:absolute;inset:0}.overlay{position:absolute;z-index:2;background:rgba(13,25,40,.9);backdrop-filter:blur(16px);border:1px solid #34465c;border-radius:13px;padding:13px}
+.upper{top:18px;left:18px;max-width:330px}.upper strong{font-size:12px;color:#c3ffe9}.upper p{margin:6px 0 0;font-size:11px;color:#aabed0}
+.stats{top:18px;right:18px;display:flex;gap:24px}.stat b{display:block;font-size:20px;line-height:1.1}.stat span{font-size:10px;color:#aabed0}
+.bottom{bottom:22px;left:18px;right:18px;display:flex;align-items:center;gap:18px;justify-content:space-between;max-width:640px}
+.bottom strong{font-size:13px}.bottom p{font-size:11px;margin:5px 0 0;color:#91aabd}
+.actions{display:flex;gap:6px}.actions button{white-space:nowrap;padding:9px 13px}.actions button:hover{border-color:var(--accent)}
+.legend{position:absolute;z-index:2;bottom:26px;right:18px;background:rgba(9,18,30,.9);border-radius:12px;padding:11px 14px;font-size:10px;color:#aabed0;line-height:1.9}
+.vehicle{width:25px;height:25px;background:#152233;border:2px solid currentColor;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 0 5px #0e182955;font-size:12px}
+.maplibregl-popup-content{background:#142338;color:#eaf3fa;border:1px solid #3a526a;border-radius:12px;padding:14px;min-width:190px}.maplibregl-popup-tip{border-top-color:#142338!important}.maplibregl-popup-close-button{color:white}
+@media(max-width:820px){header{height:65px;padding:8px 12px}.toplinks{gap:10px;font-size:11px}.brand b{font-size:14px}.brand span{display:none}.layout{grid-template-columns:1fr;grid-template-rows:285px minmax(390px,1fr);height:auto;min-height:calc(100dvh - 65px)}aside{border-right:0;border-bottom:1px solid var(--line);padding:13px 15px}aside h1{font-size:21px;margin:4px 0}.intro{display:none}.label{margin:9px 0 6px}.countries{max-width:450px}.modes{display:none}.route{width:46%;min-width:160px;display:inline-block;margin-right:2%;vertical-align:top;padding:9px}.route-detail{font-size:10px}.meta{display:none}main{min-height:470px}.upper{top:12px;left:12px;max-width:230px}.stats{top:12px;right:12px;gap:9px;padding:10px}.stat b{font-size:15px}.stat span{font-size:9px}.bottom{left:10px;right:10px;bottom:12px;max-width:none}.legend{display:none}}
+</style></head>
+<body><header><div class="logo">🚆</div><div class="brand"><b>Transit visualisation — technical illustration</b><span>Illustration of position interpolation</span></div><nav class="toplinks"><a href="https://github.com/CGReposit/ai-publictransport">GitHub ↗</a><a href="../docs/ARCHITECTURE.md">Architecture ↗</a></nav></header>
+<div class="layout"><aside>
+<div class="eyebrow">TECHNICAL ILLUSTRATION</div><h1>Europe in motion<span style="color:#56ddc7">.</span></h1>
+<p class="intro">A synthetic example of how a route can be rendered and a vehicle marker animated. No AI or live feed is used.</p>
+<div class="label">Choose a network</div><div id="countries" class="countries"></div>
+<label class="label" for="search">Find a station or route</label><input id="search" class="search" type="search" placeholder="Search route or city…" aria-label="Search routes and stations">
+<div class="label">Transport layer</div><div id="modes" class="modes"><button class="active" data-mode="all">All modes</button><button data-mode="train">🚆 Train</button><button data-mode="tram">🚊 Tram</button><button data-mode="metro">🚇 Metro</button></div>
+<div class="label">Illustrative services <span id="routecount"></span></div><div id="routes"></div>
+<div class="meta">Built with <a href="https://maplibre.org/">MapLibre</a> · Demo route geometry is schematic<br>Sources and verification: <a href="../docs/DATA_SOURCES.md">data catalogue</a> · <a href="../docs/AI_IDEAS.md">AI experiments</a><br><br><b>Not affiliated with transport operators.</b></div>
+</aside><main><div id="map" role="application" aria-label="Interactive simulated transit map"></div>
+<div class="overlay upper"><strong>◉ SIMULATION MODE — NOT LIVE</strong><p>All vehicles are animated fictional examples. Positions are not observed and cannot be used for journey planning.</p></div>
+<div class="overlay stats"><div class="stat"><b id="vehiclecount">0</b><span>SIMULATED VEHICLES</span></div><div class="stat"><b id="stationcount">0</b><span>ILLUSTRATIVE STOPS</span></div></div>
+<div class="overlay bottom"><div><strong id="focusname">Explore the network</strong><p id="focusdetail">Select a service to highlight its route.</p></div><div class="actions"><button id="pause" aria-label="Pause vehicle animation">⏸ Pause</button><button id="reset">↗ Reset</button></div></div>
+<div class="legend"><b>POSITION LEGEND</b><br><span style="color:#59dec8">●</span> Animated demonstration<br>ⓘ No live GPS or predictions</div>
+</main></div>
+<script src="https://unpkg.com/maplibre-gl@5.10.0/dist/maplibre-gl.js"></script><script>
+(()=>{'use strict';
+let data,country='be',mode='all',query='',selected=null,paused=false,clock=0,last=0,map,markers=[];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function interpolate(stops,p){const n=stops.length-1,progress=((p%1)+1)%1*n,i=Math.min(n-1,Math.floor(progress)),t=progress-i,a=stops[i],b=stops[i+1];return[a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];}
+function visible(){return data.routes.filter(r=>r.country===country&&(mode==='all'||r.mode===mode)&&(!query||r.name.toLowerCase().includes(query)||r.stops.some(s=>s[0].toLowerCase().includes(query))))}
+function featureCollection(geometry){return {type:'FeatureCollection',features:geometry}}
+function redraw(){
+const routes=visible(),lineFeatures=[],stopFeatures=[];
+routes.forEach(r=>{lineFeatures.push({type:'Feature',properties:{id:r.id,color:r.color},geometry:{type:'LineString',coordinates:r.stops.map(s=>[s[1],s[2]])}});r.stops.forEach(s=>stopFeatures.push({type:'Feature',properties:{name:s[0],route:r.name},geometry:{type:'Point',coordinates:[s[1],s[2]]}}));});
+if(map.getSource('routes')){map.getSource('routes').setData(featureCollection(lineFeatures));map.getSource('stops').setData(featureCollection(stopFeatures));}
+const box=$('routes');box.innerHTML='';routes.forEach(r=>{const el=document.createElement('button');el.className='route'+(selected===r.id?' selected':'');el.innerHTML='<div class="route-title"><i class="dot" style="background:'+r.color+'"></i>'+esc(r.name)+'</div><div class="route-detail">'+esc(r.stops[0][0])+' → '+esc(r.stops.at(-1)[0])+' · '+r.vehicles+' simulated vehicles</div>';el.onclick=()=>{selected=r.id;$('focusname').textContent=r.name;$('focusdetail').textContent=r.stops.map(x=>x[0]).join(' → ')+' · simulated';redraw();const bounds=new maplibregl.LngLatBounds();r.stops.forEach(s=>bounds.extend([s[1],s[2]]));map.fitBounds(bounds,{padding:90,maxZoom:11,duration:900});};box.append(el);});
+$('routecount').textContent='('+routes.length+')';$('vehiclecount').textContent=String(routes.reduce((a,r)=>a+r.vehicles,0));$('stationcount').textContent=String(new Set(routes.flatMap(r=>r.stops.map(s=>s[0]))).size);
+if(map.getLayer('routes-line'))map.setPaintProperty('routes-line','line-width',['case',['==',['get','id'],selected||''],7,3.8]);
+markers.forEach(m=>m.marker.remove());markers=[];
+routes.forEach(r=>{for(let i=0;i<r.vehicles;i++){const el=document.createElement('div');el.className='vehicle';el.style.color=r.color;el.textContent=r.mode==='train'?'🚆':r.mode==='tram'?'🚊':'🚇';el.setAttribute('aria-label',r.name+' simulated vehicle');const marker=new maplibregl.Marker({element:el}).setLngLat(interpolate(r.stops,i/r.vehicles)).setPopup(new maplibregl.Popup({offset:19}).setHTML('<strong>'+esc(r.name)+'</strong><p style="font-size:12px">Simulated example · no live GPS</p>')).addTo(map);markers.push({r,i,marker});}});
+}
+function animate(ts){if(last&&!paused)clock+=(ts-last)*0.000018;last=ts;for(const m of markers)m.marker.setLngLat(interpolate(m.r.stops,clock+m.i/m.r.vehicles));requestAnimationFrame(animate);}
+function changeCountry(id){country=id;selected=null;query='';$('search').value='';$('focusname').textContent=data.countries.find(x=>x.id===id).name+' network';$('focusdetail').textContent='Select a route or inspect a moving demonstration vehicle.';document.querySelectorAll('#countries button').forEach(b=>b.classList.toggle('active',b.dataset.country===id));const c=data.countries.find(x=>x.id===id);map.flyTo({center:c.center,zoom:c.zoom,duration:1150});redraw();}
+fetch('../data/demo-network.json').then(r=>{if(!r.ok)throw Error('Demo feed unavailable');return r.json()}).then(d=>{data=d;const host=$('countries');d.countries.forEach(c=>{const b=document.createElement('button');b.dataset.country=c.id;b.textContent=({be:'🇧🇪 Belgium',nl:'🇳🇱 Nederland',es:'🇪🇸 España'})[c.id];b.onclick=()=>changeCountry(c.id);host.append(b);});
+map=new maplibregl.Map({container:'map',style:'https://tiles.openfreemap.org/styles/dark',center:d.countries[0].center,zoom:d.countries[0].zoom,pitch:32,attributionControl:true});map.addControl(new maplibregl.NavigationControl({showCompass:true}),'bottom-right');
+map.on('load',()=>{map.addSource('routes',{type:'geojson',data:featureCollection([])});map.addSource('stops',{type:'geojson',data:featureCollection([])});map.addLayer({id:'routes-line',type:'line',source:'routes',paint:{'line-color':['get','color'],'line-width':4,'line-opacity':.92,'line-blur':.1}});map.addLayer({id:'stops-circles',type:'circle',source:'stops',paint:{'circle-radius':4,'circle-color':'#edf8ff','circle-stroke-width':2,'circle-stroke-color':'#1c344b'}});changeCountry('be');requestAnimationFrame(animate);});
+$('search').addEventListener('input',e=>{query=e.target.value.toLowerCase().trim();selected=null;redraw();});document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;selected=null;document.querySelectorAll('#modes button').forEach(x=>x.classList.toggle('active',x===b));redraw();});
+$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'▶ Resume':'⏸ Pause';$('pause').setAttribute('aria-label',paused?'Resume animation':'Pause animation');};
+$('reset').onclick=()=>{mode='all';clock=0;document.querySelector('#modes button[data-mode="all"]').click();changeCountry(country);};
+}).catch(err=>{$('focusname').textContent='Demo unavailable';$('focusdetail').textContent='Could not load map resources. '+err.message;console.error(err);});
+})();
+</script></body></html>

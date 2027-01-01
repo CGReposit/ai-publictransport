@@ -1,35 +1,26 @@
-# AI experiments for public transport
+# Artificial intelligence and the future of public mobility
 
-**Research principle:** always compare AI models with interpretable baselines, preserve timestamps and separate observed from estimated targets.
+A forward-looking overview of plausible applications, the computational mechanisms behind them, and their implications for public administration. These examples are not claims about the existing use of AI by the three reference platforms.
 
-| Idea | Input | Baseline | Potential model | Evaluation |
-|---|---|---|---|---|
-| Arrival-delay prediction | GTFS-RT trip updates + historical travel times | Current reported delay | LightGBM / XGBoost | MAE, p90 error, interval coverage |
-| Transfer risk | Predicted arrival distributions, footpaths, platforms | Transfer buffer rule | Probability model / gradient boosting | Brier score, calibration |
-| Incident detection | Headway distribution, last valid observations | Threshold deviations | Isolation Forest / change-point | Precision, recall, false alarms |
-| Demand forecasts | Public aggregate boardings and events | Seasonal moving average | Time-series regressors | Rolling-origin MAE |
-| Route explanation assistant | Queryable routes/stops/alerts | Structured route filters | Retrieval-grounded language model | Factual accuracy, citations |
-| Accessibility audit | Walk network, lifts, timetables, barriers | Isochrones | Scenario/risk model | Coverage by demographic/geographic area |
-| Synthetic digital twin | Historical GTFS and incidents | Deterministic replay | Agent-based / simulation | Fidelity to observed distributions |
-| Timetable optimisation | Infrastructure capacity, demand, headways | Rule-based schedule | Constrained optimisation / RL | Delay, missed connections, fairness |
+| Application | Data and computational method | Potential public value | Critical evaluation |
+|---|---|---|---|
+| Arrival and delay forecasting | Historical trips and recent delays; regression, gradient boosting or temporal models | More reliable journey information | Error and uncertainty by route, time and operating conditions |
+| Transfer-risk estimation | Distribution of arrival times, walking distances and connection requirements; probabilistic modelling | Better informed connections | Calibration, accessibility assumptions and missed-connection outcomes |
+| Disruption detection | Headway and service-update time series; anomaly detection or change-point methods | Earlier identification of emerging problems | False alarms, missing telemetry, human verification |
+| Demand prediction | Aggregated ridership, calendars, network data; time-series forecasting | Evidence for service planning | Seasonal shifts, sparse records, equitable treatment of low-demand areas |
+| Digital twins | Network geometry, schedules and agent-based simulations; optional learned components | Scenario-based policy analysis | Sensitivity to assumptions, independent validation and transparent trade-offs |
+| Generative AI assistance | Structured queries or retrieval over authoritative service information | Accessible, multilingual explanations | Grounded citations, current timestamps, misinformation and escalation |
+| Accessibility analysis | Network paths, travel times and accessibility constraints; spatial analysis | Identify unequal access to opportunities | Represent disability-related barriers and underserved populations |
+| Predictive maintenance | Sensor histories and inspection records; failure-risk modelling | Improved asset reliability | False negatives, inspection quality and human safety oversight |
 
-## The best first experiment: robust delay prediction
-1. Select one operator and record enough history legally; distinguish scheduled, reported and observed actual times.
-2. Establish naive persistence baseline: future delay = latest observed delay.
-3. Split by **time**, not by random trip rows, and group repeated vehicles to avoid data leakage.
-4. Add time of day, segment, route, recent headway and prior trip lateness.
-5. Train a simple gradient-boosted regressor; compare error across cities, service types and peak/off-peak periods.
-6. Publish error bars and model documentation; suppress estimates when data is missing or stale.
+## Where AI adds value — and where it does not
 
-### Responsible AI questions
-- Could the system falsely portray some neighbourhoods/operators as perpetually unreliable because of poor telemetry?
-- Are inferred train positions mistaken for verified GPS observations?
-- Can users distinguish a statistical forecast from an official delay announcement?
-- Are privacy-sensitive traces avoided and aggregate-only metrics retained?
+Displaying a vehicle using GPS or interpolating a position between timed stops does not inherently require machine learning. Deterministic models, routing algorithms, caching and GIS are already powerful. AI becomes relevant where uncertainty, patterns or future conditions must be estimated and where empirical evaluation shows an improvement over simpler alternatives.
 
-## Further inspirational projects
-- [SMOP](https://github.com/belgianmobility/nextmoov-smop-general) — multimodal Belgian open routing.
-- [LOOM](https://github.com/ad-freiburg/loom) — automatically generated transit diagrams.
-- [brussels_transit](https://github.com/bdamokos/brussels_transit) — modular public transport feeds.
-- [GeoTransport](https://github.com/mm6683/GeoTransport) — Cloudflare Worker decoding GTFS-RT.
-- [OVNu](https://github.com/bertt/OVNu) — build-time GTFS transformed into a static Netherlands website.
+For example, to evaluate an arrival-delay model, a reasonable baseline is persistence of the latest reported delay. A more complex model can be compared on later, held-out service dates using actual arrival observations, error distributions and interval coverage. Do not evaluate a prediction solely against a location derived from the same interpolation algorithm.
+
+## Governance implications
+
+Prediction can shift mobility management from reactive toward anticipatory administration. However, forecasts reflect past data and can systematically underserve poorly recorded routes. A service-allocation algorithm may favour heavily observed, profitable or high-demand corridors at the expense of social accessibility if those objectives are not explicitly represented.
+
+The evidence requirements should reflect the intended function: informational estimates, planning tools and safety-related interventions are not interchangeable. Preserve provenance, monitor model performance, allow human review and provide alternatives during degraded operation. See [digital governance](GOVERNANCE.md) for the institutional perspective.
